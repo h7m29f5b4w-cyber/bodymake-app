@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3ヶ月減量">
+<link rel="manifest" href="manifest.json">
+<title>3ヶ月ボディメイク</title>
+<style>
+:root{--bg:#0f172a;--card:#1f2937;--text:#f9fafb;--muted:#9ca3af;--accent:#22c55e;--line:#374151}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(180deg,#020617,#111827);color:var(--text);padding-bottom:86px}
+header{position:sticky;top:0;background:rgba(15,23,42,.94);backdrop-filter:blur(12px);padding:16px;border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:20px;margin:0}.sub{font-size:13px;color:var(--muted);margin-top:4px}
+main{padding:14px;max-width:780px;margin:auto}
+.card{background:rgba(31,41,55,.95);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+h2{font-size:18px;margin:0 0 12px} h3{font-size:15px;color:#d1d5db;margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#111827;border:1px solid var(--line);border-radius:14px;padding:12px}
+.label{font-size:12px;color:var(--muted)}.value{font-size:22px;font-weight:700;margin-top:4px}
+input,select,button{font-size:16px;border-radius:12px;border:1px solid var(--line);padding:11px;background:#020617;color:var(--text);width:100%}
+button{background:var(--accent);color:#052e16;border:none;font-weight:700;margin-top:8px}.secondary{background:#334155;color:#fff}.danger{background:#7f1d1d;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+ul{padding-left:18px}.workout li{list-style:none;margin:10px 0;background:#111827;border:1px solid var(--line);border-radius:12px;padding:10px}
+.check{width:auto;transform:scale(1.35);margin-right:10px}
+.small{font-size:13px;color:var(--muted)}
+.progressWrap{height:14px;background:#020617;border-radius:999px;border:1px solid var(--line);overflow:hidden;margin:10px 0}.progress{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#84cc16)}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(2,6,23,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:10}
+.tab{padding:10px 2px;text-align:center;font-size:12px;color:var(--muted)}.tab.active{color:var(--accent);font-weight:700}
+.page{display:none}.page.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+canvas{background:#111827;border:1px solid var(--line);border-radius:14px;width:100%;height:220px}
+</style>
+</head>
+<body>
+<header><h1>鈴木さん専用 3ヶ月ボディメイク</h1><div class="sub">177cm / 86.4kg → まず79kg、最終76kg台へ</div></header>
+<main>
+<section id="home" class="page active">
+<div class="card"><h2>今日の状態</h2><div class="grid">
+<div class="metric"><div class="label">現在体重</div><div class="value"><span id="currentWeight">86.4</span>kg</div></div>
+<div class="metric"><div class="label">開始から</div><div class="value"><span id="lostWeight">0.0</span>kg減</div></div>
+<div class="metric"><div class="label">目標まで</div><div class="value"><span id="remainWeight">7.4</span>kg</div></div>
+<div class="metric"><div class="label">残り日数</div><div class="value"><span id="daysLeft">90</span>日</div></div>
+</div><div class="progressWrap"><div id="progress" class="progress"></div></div><div class="small">目標：まず79.0kg。10kg減は最高目標として76.4kg。</div></div>
+<div class="card"><h2>今日やること</h2><ul><li>筋トレ：週3回。Day1 → Day2 → Day3</li><li>有酸素：筋トレ後20分。走らず傾斜ウォーク中心</li><li>夜のご飯は普通盛りまで</li><li>ハイボール1〜2杯OK</li><li>締めラーメン禁止</li></ul></div>
+</section>
+<section id="workout" class="page">
+<div class="card"><h2>トレーニング</h2><select id="daySelect" onchange="showWorkout()"><option value="1">Day1：胸・背中・腹</option><option value="2">Day2：脚・腹</option><option value="3">Day3：胸・肩・背中・腹</option></select><div id="workoutBox" class="workout"></div><button onclick="saveWorkout()">今日のトレーニングを記録</button><button class="secondary" onclick="resetChecks()">チェックをリセット</button></div>
+<div class="card"><h2>重量ルール</h2><ul><li>10〜15回できる重さ</li><li>反動禁止</li><li>腰が痛い日は重量を下げる</li><li>最初の1ヶ月はフォーム優先</li></ul></div>
+</section>
+<section id="record" class="page">
+<div class="card"><h2>体重・ウエスト記録</h2><div class="row"><input id="weightInput" type="number" step="0.1" placeholder="体重 kg"><input id="waistInput" type="number" step="0.1" placeholder="ウエスト cm"></div><button onclick="saveBody()">記録する</button><canvas id="chart" width="700" height="260"></canvas></div>
+<div class="card"><h2>記録一覧</h2><table><thead><tr><th>日付</th><th>体重</th><th>ウエスト</th></tr></thead><tbody id="bodyTable"></tbody></table></div>
+</section>
+<section id="food" class="page">
+<div class="card"><h2>食事ルール</h2><h3>朝</h3><ul><li>ヨーグルト</li><li>ゼリー・おにぎり・サンドイッチOK</li><li>できればゆで卵2個追加</li></ul><h3>昼</h3><ul><li>定食OK</li><li>大盛り・おかわりなし</li></ul><h3>夜</h3><ul><li>ご飯は普通盛りまで</li><li>丼・ラーメン大盛りは避ける</li><li>締めラーメン禁止</li></ul></div>
+<div class="card"><h2>飲酒記録</h2><select id="alcohol"><option value="0">飲んでない</option><option value="1">ハイボール1杯</option><option value="2">ハイボール2杯</option><option value="3">3杯以上</option></select><button onclick="saveAlcohol()">飲酒を記録</button><div id="alcoholLog" class="small"></div></div>
+</section>
+<section id="settings" class="page">
+<div class="card"><h2>設定</h2><div class="row"><input id="startWeight" type="number" step="0.1" placeholder="開始体重"><input id="goalWeight" type="number" step="0.1" placeholder="目標体重"></div><input id="startDate" type="date"><button onclick="saveSettings()">設定を保存</button><button class="danger" onclick="clearAll()">全データ削除</button><p class="small">ホーム画面追加は、Web上に置いたURLをSafariで開いて「共有」→「ホーム画面に追加」です。</p></div>
+</section>
+</main>
+<nav class="tabs"><div class="tab active" onclick="openPage('home',this)">ホーム</div><div class="tab" onclick="openPage('workout',this)">筋トレ</div><div class="tab" onclick="openPage('record',this)">記録</div><div class="tab" onclick="openPage('food',this)">食事</div><div class="tab" onclick="openPage('settings',this)">設定</div></nav>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+const defaultSettings={startWeight:86.4,goalWeight:79.0,startDate:new Date().toISOString().slice(0,10)};
+const workouts={1:["アイソラテラル・ベンチプレス 3セット","フロントラットプルダウン 3セット","ローイング 3セット","アブドミナル 3セット","傾斜ウォーク20分"],2:["レッグプレス 4セット","レッグカール 3セット","レッグエクステンション 3セット","トーソローテーション 3セット","バイク20分"],3:["ワイドチェスト 3セット","ショルダープレス 3セット","ワイドプルダウン 3セット","アブドミナル 3セット","傾斜ウォーク20分"]};
+function get(k,d){let v=localStorage.getItem(k);return v?JSON.parse(v):d} function set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function openPage(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');if(id==='record')drawChart()}
+function showWorkout(){let d=document.getElementById('daySelect').value;document.getElementById('workoutBox').innerHTML="<ul>"+workouts[d].map((x,i)=>`<li><input class='check' type='checkbox' id='c${i}'>${x}</li>`).join("")+"</ul>"}
+function resetChecks(){document.querySelectorAll('.check').forEach(c=>c.checked=false)}
+function saveWorkout(){let log=get('workoutLog',[]);log.push({date:new Date().toLocaleDateString('ja-JP'),day:document.getElementById('daySelect').value});set('workoutLog',log);alert('記録しました')}
+function saveBody(){let w=parseFloat(document.getElementById('weightInput').value);let waist=parseFloat(document.getElementById('waistInput').value)||"";if(!w){alert('体重を入れてください');return}let data=get('bodyData',[]);data.push({date:new Date().toLocaleDateString('ja-JP'),weight:w,waist:waist});set('bodyData',data);document.getElementById('weightInput').value='';document.getElementById('waistInput').value='';updateHome();renderTable();drawChart()}
+function renderTable(){let data=get('bodyData',[]).slice().reverse();document.getElementById('bodyTable').innerHTML=data.map(r=>`<tr><td>${r.date}</td><td>${r.weight||""}</td><td>${r.waist||""}</td></tr>`).join('')}
+function saveAlcohol(){let logs=get('alcoholLog',[]);let v=document.getElementById('alcohol').value;logs.push({date:new Date().toLocaleDateString('ja-JP'),cups:v});set('alcoholLog',logs);showAlcohol();alert('記録しました')}
+function showAlcohol(){let logs=get('alcoholLog',[]).slice(-7);document.getElementById('alcoholLog').innerHTML="直近7件：" + logs.map(x=>`${x.date} ${x.cups}杯`).join(" / ")}
+function saveSettings(){let s=get('settings',defaultSettings);s.startWeight=parseFloat(document.getElementById('startWeight').value)||s.startWeight;s.goalWeight=parseFloat(document.getElementById('goalWeight').value)||s.goalWeight;s.startDate=document.getElementById('startDate').value||s.startDate;set('settings',s);updateHome();alert('保存しました')}
+function clearAll(){if(confirm('全記録を削除しますか？')){localStorage.clear();location.reload()}}
+function updateHome(){let s=get('settings',defaultSettings), data=get('bodyData',[]);let latest=data.length?data[data.length-1].weight:s.startWeight;let lost=(s.startWeight-latest).toFixed(1), remain=Math.max(0,latest-s.goalWeight).toFixed(1);let start=new Date(s.startDate), end=new Date(start);end.setDate(start.getDate()+90);let days=Math.max(0,Math.ceil((end-new Date())/86400000));let pct=Math.min(100,Math.max(0,((s.startWeight-latest)/(s.startWeight-s.goalWeight))*100));document.getElementById('currentWeight').textContent=latest.toFixed(1);document.getElementById('lostWeight').textContent=lost;document.getElementById('remainWeight').textContent=remain;document.getElementById('daysLeft').textContent=days;document.getElementById('progress').style.width=pct+'%';document.getElementById('startWeight').value=s.startWeight;document.getElementById('goalWeight').value=s.goalWeight;document.getElementById('startDate').value=s.startDate}
+function drawChart(){let data=get('bodyData',[]), c=document.getElementById('chart'), ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#111827";ctx.fillRect(0,0,c.width,c.height);if(data.length<2){ctx.fillStyle="#9ca3af";ctx.font="24px sans-serif";ctx.fillText("2回以上記録するとグラフ表示",160,135);return}let ws=data.map(d=>d.weight), min=Math.min(...ws)-1,max=Math.max(...ws)+1;ctx.strokeStyle="#374151";ctx.beginPath();ctx.moveTo(40,20);ctx.lineTo(40,220);ctx.lineTo(660,220);ctx.stroke();ctx.strokeStyle="#22c55e";ctx.lineWidth=4;ctx.beginPath();data.forEach((d,i)=>{let x=40+i*(620/(data.length-1));let y=220-(d.weight-min)*(200/(max-min));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();ctx.fillStyle="#f9fafb";ctx.font="16px sans-serif";ctx.fillText(ws[0]+"kg",45,40);ctx.fillText(ws[ws.length-1]+"kg",590,40)}
+showWorkout();updateHome();renderTable();showAlcohol();drawChart();
+</script>
+</body>
+</html>
